@@ -1,0 +1,45 @@
+page{background:#f4f6f5;color:#18332f;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;font-size:28rpx}
+.page{padding:28rpx 28rpx 60rpx}.hero{display:flex;align-items:center;gap:18rpx;padding:18rpx 0}.mark{background:#18332f;color:#d5f281;width:72rpx;height:72rpx;border-radius:20rpx;text-align:center;font-size:64rpx;line-height:90rpx;font-weight:bold}.brand{font-weight:800;font-size:34rpx}.muted,.note,.footer{color:#60716d;font-size:24rpx;line-height:1.55}.nav{white-space:nowrap;margin:10rpx 0 22rpx}.navrow{display:inline-flex;gap:12rpx}.tab{padding:13rpx 22rpx;border-radius:30rpx;background:#e6ece9;color:#526661;font-weight:600}.active{background:#18332f;color:#d5f281}.heading{font-size:44rpx;font-weight:800;margin:18rpx 0 4rpx}.cards{display:flex;flex-direction:column;gap:14rpx;margin:20rpx 0}.asset,.section{border-radius:24rpx;padding:24rpx;background:white;border:1rpx solid #dce5e1}.asset.bike{background:#ffefd8}.asset.car{background:#e4edfc}.asset.home{background:#def0e8}.assetname,.itemname,.title{font-weight:700}.assetname{font-size:30rpx}.assetval,.amount{font-size:42rpx;font-weight:800;margin:8rpx 0}.section{margin:18rpx 0}.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:12rpx}.title{font-size:32rpx}.link{color:#126652;font-weight:600;font-size:25rpx;flex-shrink:0}.item{padding:20rpx 0;border-top:1rpx solid #e4ebe7}.section .item:first-of-type{margin-top:12rpx}.itemname{font-size:28rpx}.pill{font-size:21rpx;padding:5rpx 12rpx;border-radius:18rpx;background:#e7f0eb;color:#126652;white-space:nowrap}.pill.urgent{background:#ffead8;color:#9d4618}.pill.missing{background:#edf0f0;color:#586864}.note{margin-top:6rpx}.primary,.secondary{font-size:28rpx;border-radius:16rpx;margin-top:20rpx}.primary{background:#183c34;color:#fff}.secondary{background:#e8f0ec;color:#126652}.footer{text-align:center;margin:30rpx 0}.overlay{position:fixed;inset:0;background:rgba(12,31,26,.52);display:flex;align-items:flex-end;z-index:10}.sheet{width:100%;box-sizing:border-box;background:#fff;border-radius:28rpx 28rpx 0 0;padding:28rpx 28rpx 48rpx}.formscroll{max-height:55vh;margin-top:12rpx}.field{margin:14rpx 0}.fieldlabel{font-weight:600;font-size:25rpx;margin-bottom:8rpx}.input{box-sizing:border-box;background:#f2f5f3;border:1rpx solid #dce5e1;border-radius:12rpx;padding:18rpx;min-height:72rpx;font-size:28rpx;width:100%}.long{height:150rpx}.error{color:#a92e3c;font-size:24rpx;margin-top:8rpx}
+.mark{position:relative;flex-shrink:0}.chev{position:absolute;left:23%;width:54%;height:28%;border-left:8rpx solid #d5f281;border-top:8rpx solid #d5f281;transform:rotate(45deg);box-sizing:border-box}.chev.first{top:28%}.chev.second{top:47%;width:44%;left:28%}
+
+/* Illustrated dashboard */
+page{background:#eef2ef;color:#19332e}
+.page{padding:22rpx 28rpx 56rpx}
+.hero{background:#18332f;border-radius:24rpx;padding:22rpx 20rpx;gap:16rpx;color:#fff;box-shadow:0 6rpx 18rpx rgba(24,51,47,.12)}
+.hero .mark{background:#d5f281;width:70rpx;height:70rpx;border-radius:18rpx}
+.hero .chev{border-color:#18332f}
+.brand{font-size:32rpx;letter-spacing:-1rpx;line-height:1.25}
+.herosub{font-size:22rpx;color:#c4d9d0;margin-top:3rpx}
+.edition{margin-left:auto;border:1rpx solid #668478;color:#d5f281;border-radius:24rpx;padding:5rpx 11rpx;font-size:18rpx;letter-spacing:2rpx}
+.nav{margin:18rpx 0 16rpx}
+.navrow{gap:10rpx;padding:2rpx}
+.tab{font-size:26rpx;background:#dfe8e2;padding:12rpx 23rpx}
+.active{background:#18332f;color:#d5f281}
+.heading{font-size:42rpx;letter-spacing:-2rpx;margin-top:12rpx}
+.cards{gap:18rpx;margin:20rpx 0}
+.asset{padding:0;overflow:hidden;border:1rpx solid #d7e1da;border-radius:22rpx;background:#fff;box-shadow:0 4rpx 12rpx rgba(25,51,46,.055)}
+.assethead{display:flex;align-items:center;justify-content:space-between;padding:16rpx 20rpx 10rpx}
+.assetname{font-size:30rpx;font-weight:750}
+.arrow{font-size:36rpx;line-height:1;color:#61736a}
+.assetimage{display:block;width:100%;height:194rpx}
+.metrics{display:flex;align-items:center;justify-content:space-between;padding:15rpx 20rpx 18rpx;background:#fff;gap:12rpx}
+.metriclabel{font-size:22rpx;color:#62736b;line-height:1.3}
+.assetval{font-size:34rpx;font-weight:800;margin:3rpx 0 0;line-height:1.35}
+.nextmetric{text-align:right}
+.nextval{font-size:24rpx;font-weight:650;color:#126652;margin-top:5rpx}
+.detailimage{width:100%;height:240rpx;border-radius:22rpx;margin:16rpx 0 0;display:block}
+.section{border-radius:22rpx;box-shadow:0 3rpx 10rpx rgba(25,51,46,.035)}
+.spending{background:#183c34;border-color:#183c34;color:#fff}
+.spending .amount{color:#d5f281;font-size:44rpx}
+.spendsub{font-size:23rpx;color:#c6d9d0}
+.spendlink{color:#d5f281;font-size:25rpx;font-weight:600}
+
+/* Cloud status and one-click submission remain visible across ledger tabs. */
+.cloudbar{display:flex;align-items:center;gap:16rpx;justify-content:space-between;background:#fff;border:1rpx solid #d7e1da;border-radius:20rpx;padding:16rpx 18rpx;margin:10rpx 0 22rpx}
+.cloudbartext{flex:1;min-width:0}.cloudlabel{font-size:26rpx;font-weight:750;display:flex;align-items:center;gap:8rpx}
+.cloudbadge{background:#e5eee8;color:#526661;border-radius:12rpx;padding:2rpx 9rpx;font-size:19rpx;font-weight:500}
+.cloudhint{font-size:22rpx;color:#60716d;line-height:1.4;margin-top:4rpx;overflow-wrap:break-word}
+.cloudbutton{background:#183c34;color:#d5f281;font-size:24rpx;font-weight:700;border-radius:14rpx;margin:0;line-height:1.3;min-height:58rpx;padding:12rpx 16rpx;flex-shrink:0}
+.cloudbutton::after{border:0}.cloudbutton[disabled]{background:#edf1ee;color:#87968d}.cloudbutton.light{background:#e5eee8;color:#126652}
+.cloudaccount{margin-top:18rpx}.cloudstate{margin-top:10rpx;background:#e8f0ec;color:#126652;border-radius:12rpx;padding:14rpx;line-height:1.5;font-size:25rpx}
+.cloudalert{color:#9d4618}.conflictbox{background:#fff4e8;padding:16rpx;border-radius:14rpx;margin-top:16rpx}

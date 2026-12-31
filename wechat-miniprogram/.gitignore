@@ -1,0 +1,4 @@
+# Local app identity/settings and private ledger exports
+project.private.config.json
+*.backup.json
+*.local.json

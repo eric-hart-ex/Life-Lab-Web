@@ -1,0 +1,13 @@
+{
+  "pages": [
+    "pages/home/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "Life Lab 车房手账",
+    "navigationBarBackgroundColor": "#18332f",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f4f6f5"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

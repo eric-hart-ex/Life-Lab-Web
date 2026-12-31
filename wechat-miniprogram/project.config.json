@@ -1,0 +1,10 @@
+{
+  "appid": "touristappid",
+  "projectname": "Life-Lab",
+  "miniprogramRoot": "miniprogram/",
+  "compileType": "miniprogram",
+  "setting": {
+    "es6": true,
+    "minified": true
+  }
+}
