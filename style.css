@@ -265,3 +265,53 @@ button:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:410px){.title .btn svg{display:none}.title .date{font-size:.78rem}.title .right{gap:5px}.loan td,.loan th{font-size:.8rem}.loan td:first-child,.loan th:first-child{width:19%}}
 @media(max-width:340px){.title .primary svg{display:none}.title .date{font-size:.75rem}.title .btn,.title .primary{padding-inline:7px}}
 
+/* Spacious full-width illustration banners, including on phones. */
+.asset{background:#fff;border:1px solid var(--line);border-radius:20px;min-height:0}
+.picture{padding:0;overflow:hidden}
+.picture h2{padding:15px 18px;font-size:1.12rem;font-weight:750;line-height:1.3}
+.card-arrow{font-size:1.5rem;line-height:1;color:#617773;font-weight:600}
+.cards .picture .scene{position:static;display:block;width:100%;max-width:100%;max-height:none;height:auto;aspect-ratio:3.58;object-fit:cover;object-position:center;margin:0}
+.picture:after{display:none}
+.asset .metric{max-width:none;display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;padding:14px 18px;gap:8px;background:#fff}
+.asset .metric>.stat,.asset .metric>.right{display:flex;flex-direction:column;align-items:flex-start;gap:1px}
+.asset .metric>.right{align-items:flex-end;text-align:right}
+.asset .metric strong{font-size:1.48rem;line-height:1.3}
+.asset .metric .unknown{font-size:1.12rem}
+.asset .metric .meta{font-size:.85rem;white-space:nowrap}
+.asset .metric .val,.asset .metric .action{font-size:.94rem;line-height:1.35}
+
+/* A single submission point; exceptional conflicts are shown only when needed. */
+.cloud-panel{margin:16px auto 0;color:var(--ink)}
+.cloud-box{background:#fff;border:1px solid #d8e3df;border-radius:16px;padding:14px 18px;box-shadow:0 2px 10px #1a443609}
+.cloud-bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cloud-description{min-width:0}
+.cloud-description strong{font-size:1rem;color:#173e35}
+.cloud-description p{margin-top:3px}
+.cloud-actions,.cloud-login{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.cloud-login{margin-top:12px}
+.cloud-login input{flex:1 1 180px;min-width:0;width:100%;padding:10px 12px;background:#f9fbfa;border:1px solid var(--line);border-radius:8px}
+.cloud-foot{font-size:.78rem;color:var(--muted);margin-top:10px}
+.cloud-actions button:disabled{opacity:.47;cursor:default}
+.cloud-pending{position:sticky;top:8px;z-index:25}
+.cloud-pending .cloud-box{border-color:#9abd9f;box-shadow:0 5px 22px #163b251b}
+.cloud-conflict{padding:12px;border-radius:10px;border:1px solid #ebd2be;background:#fff7ed;margin-top:10px}
+.cloud-conflict-text{font-size:.88rem;color:#814c20;margin-bottom:10px;white-space:pre-wrap}
+.cloud-panel [hidden]{display:none!important}
+@media(max-width:690px){
+ .cards{gap:14px}
+ .asset{border-radius:16px}
+ .picture h2{padding:13px 15px;font-size:1.1rem}
+ .asset .metric{padding:12px 15px 15px}
+ .asset .metric strong{font-size:1.32rem}
+ .asset .metric .val,.asset .metric .action{font-size:.91rem}
+ .cloud-panel{margin-top:10px}
+ .cloud-box{padding:12px}
+ .cloud-bar{align-items:flex-start;flex-wrap:wrap}
+ .cloud-actions{flex-shrink:0;gap:6px}
+ .cloud-actions .primary,.cloud-actions .btn{min-height:36px;padding:8px 11px}
+ .cloud-login{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+ .cloud-login button{grid-column:1/-1}
+ .cloud-login input{font-size:.86rem;padding:9px 10px}
+ .cloud-foot{font-size:.72rem}
+}
+

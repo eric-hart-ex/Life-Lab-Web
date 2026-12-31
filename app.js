@@ -16,6 +16,7 @@ const heading=(name,extra='')=>`<div class="sectionTitle"><h2>${name}</h2>${extr
 const tabs=(list,current,name,cls='')=>`<div class="tabs ${cls}">${Object.entries(list).map(([v,t])=>action(name+':'+v,t,current===v?'on':'','',`aria-pressed="${current===v}"`)).join('')}</div>`;
 const link=(url,name)=>`<a class="link" href="${url}" target="_blank" rel="noopener noreferrer">${name}</a>`;
 let state,cache='',readOnly=false,tab='all',filter='next',pane='care',showAll=false,toastHandle,simulation=false;
+let cloudChanged=()=>{}, cloudPending=()=>false, cloudLabel=()=> '仅本机保存';
 function warning(t){$('#warn').textContent=t}
 function notify(s){const e=$('#toast');e.hidden=false;e.textContent=s;clearTimeout(toastHandle);toastHandle=setTimeout(()=>e.hidden=true,3000)}
 const isId=x=>typeof x==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(x);
@@ -45,13 +46,13 @@ try{
   state=cache?validate(JSON.parse(cache)):initial();
 }catch{state=initial();readOnly=true;warning('无法读取原数据，当前只显示初始页。请查看浏览器权限或从“设置”恢复备份。')}
 function persist(copy,restore=false){
- validate(copy);if(restore)localStorage.removeItem(key+":rev");
+ validate(copy);if(restore){localStorage.removeItem(key+":rev");localStorage.removeItem(key+":sync");}
  if(readOnly&&!restore)throw Error('读取受限，请先检查存储权限或导入备份。');
  if(!restore&&(localStorage.getItem(key)||'')!==cache)throw Error('其他窗口已更新数据，请刷新后再操作。');
- const data=JSON.stringify(copy);localStorage.setItem(key,data);cache=data;state=copy;readOnly=false;warning('');
+ const data=JSON.stringify(copy);localStorage.setItem(key,data);cache=data;state=copy;readOnly=false;warning('');cloudChanged(restore);
 }
 function update(fn,text='已保存在此浏览器'){
- const s=JSON.parse(JSON.stringify(state));fn(s);persist(s);dialog.close();render();notify(text);
+ const s=JSON.parse(JSON.stringify(state));fn(s);persist(s);dialog.close();render();notify(text+(cloudPending()?' · 待提交云端':''));
 }
 window.addEventListener('storage',e=>{if(e.key===key||e.key===null)warning('另一窗口修改了手账，请刷新后再继续。')});
 function tasks(v){
@@ -110,7 +111,7 @@ function card(v){
      label2=byKm?'距下次'+next.group:next.group+'提醒';val2=byKm?(next.left>0?km(next.left):'已到节点'):next.date;cls=next.level<=2?'val urgent':'val';
     }
  }
- return `<a class="asset ${v}" href="#${v}"><div class="picture"><h2>${names[v]}${icon(v,20)}</h2>${draw(v)}</div><div class="metric"><div class="stat"><span class="meta">${label1}</span><strong ${has?'':'class="unknown"'}>${val1}</strong></div><div class="right"><span class="meta">${label2}</span><span class="${cls}">${val2}</span></div></div></a>`;
+ return `<a class="asset ${v}" href="#${v}"><div class="picture"><h2>${names[v]}<span class="card-arrow" aria-hidden="true">›</span></h2>${draw(v)}</div><div class="metric"><div class="stat"><span class="meta">${label1}</span><strong ${has?'':'class="unknown"'}>${val1}</strong></div><div class="right"><span class="meta">${label2}</span><span class="${cls}">${val2}</span></div></div></a>`;
 }
 function allRows(){
  const list=tasks().filter(t=>!t.closed);
@@ -399,7 +400,7 @@ function calendar(){
 function render(){
  simulation=false;
  $('#nav').innerHTML=Object.entries(label).map(([k,n])=>`<a href="#${k}" ${tab===k?'class="active" aria-current="page"':''}>${icon(k)}${n}</a>`).join('');
- $('#tools').innerHTML=`<span class="meta">${icon('lock',15)}仅本机保存</span>${action('settings','','round','settings','aria-label="提醒与备份" title="提醒与备份"')}`;
+ $('#tools').innerHTML=`<span class="meta">${icon('lock',15)}<span id="cloudHeader">${cloudLabel()}</span></span>${action('settings','','round','settings','aria-label="提醒与备份" title="提醒与备份"')}`;
  mount.innerHTML=tab==='all'?overview():tab==='home'?mortgage():vehicle(tab);
  if(tab==='home')bindLoan();
  document.title=label[tab]+' · 车房手账';
@@ -492,51 +493,128 @@ function lifeSummary(s){
  }).join('\n')+'\n提醒 '+s.tasks.length+' 项（含停用）'
 }
 const base='https://crrmkcnmridrffwqweix.supabase.co',apikey='sb_publishable_WAAxNgr34HLk-qBsJogJ8w_ux6jq1S4';
-const panel=document.createElement('details');
-panel.className='wrap';panel.style.cssText='padding:14px 0;color:#17483f';
-panel.innerHTML='<summary style="cursor:pointer;font-weight:bold">☁　车辆云同步 · 手动</summary><p>只同步车辆、提醒、记录和费用。房贷留在本机。请仅在私人设备上使用，退出后本地账本仍保留。</p><form><input type="email" autocomplete="username" placeholder="Data Hub 邮箱" required> <input type="password" autocomplete="current-password" placeholder="应用密码" required> <button class="btn">登录并比较</button></form><pre style="white-space:pre-wrap"></pre><div hidden><button class="btn">查看最新</button> <button class="btn">取回云端</button> <button class="btn">上传本机</button> <button class="btn">退出</button></div>';
+const panel=document.createElement('section');
+panel.className='wrap cloud-panel';
+panel.setAttribute('aria-label','车辆云账本');
+panel.innerHTML=`<div class="cloud-box">
+ <div class="cloud-bar"><div class="cloud-description"><strong>☁ 车辆云账本</strong><p class="sub" id="cloud-status" role="status">登录后自动读取云端账本</p></div>
+ <div class="cloud-actions" hidden><button class="primary" type="button" id="cloud-submit" disabled>提交到云端</button><button class="btn" type="button" id="cloud-refresh">刷新</button><button class="textbtn" type="button" id="cloud-exit">退出</button></div></div>
+ <form class="cloud-login"><input type="email" autocomplete="username" placeholder="Data Hub 邮箱" aria-label="Data Hub 邮箱" required><input type="password" autocomplete="current-password" placeholder="应用密码" aria-label="应用密码" required><button class="primary" type="submit">登录云账本</button></form>
+ <div class="cloud-conflict" hidden><p class="cloud-conflict-text"></p><div class="cloud-actions"><button class="btn" type="button" id="cloud-backup">导出本机备份</button><button class="btn" type="button" id="cloud-use-remote">载入云端最新</button></div></div>
+ <p class="cloud-foot">保存修改后直接提交车辆账本；房贷数据仅存本机。请在私人设备上使用。</p>
+ </div>`;
 mount.before(panel);
-const form=panel.querySelector('form'),info=panel.querySelector('pre'),actions=panel.querySelector('div'),[check,pull,push,exit]=actions.children;
-let ownerId='',token='',remote=null,owner='',marker='',working=false;
+const form=panel.querySelector('form'),info=panel.querySelector('#cloud-status'),actions=panel.querySelector('.cloud-bar .cloud-actions'),
+ push=panel.querySelector('#cloud-submit'),check=panel.querySelector('#cloud-refresh'),exit=panel.querySelector('#cloud-exit'),
+ conflictBox=panel.querySelector('.cloud-conflict'),conflictText=panel.querySelector('.cloud-conflict-text'),
+ useRemote=panel.querySelector('#cloud-use-remote'),backupLocal=panel.querySelector('#cloud-backup');
+const markerKey=key+':sync',legacyKey=key+':rev',initialText=JSON.stringify(lifePayload(initial()));
+let ownerId='',token='',remote=null,baseText=null,baseRevision=null,ready=false,conflict=false,working=false,busyMsg='',errorMsg='';
+const payloadText=()=>JSON.stringify(lifePayload(validate(state)));
+function isDirty(){
+ if(!token||!ready||conflict)return false;
+ try{return baseRevision===0||payloadText()!==baseText;}catch{return true}
+}
+function labelForCloud(){
+ return !token?'仅本机保存':conflict?'同步冲突':!ready?'等待读取':isDirty()?'待提交云端':'云端已同步';
+}
+function refreshUI(){
+ actions.hidden=!token;form.hidden=!!token;
+ conflictBox.hidden=!conflict;useRemote.hidden=!(remote?.revision>0);
+ const dirty=!!token&&ready&&!conflict&&isDirty();
+ panel.classList.toggle('cloud-pending',dirty);
+ push.disabled=!dirty||working||readOnly;
+ check.disabled=working;exit.disabled=working;
+ push.textContent=working&&busyMsg==='正在提交到云端…'?'正在提交…':'提交到云端';
+ info.textContent=working?busyMsg:errorMsg||(!token?'登录后自动读取云端账本':conflict?'检测到不同版本，已保留本机修改':!ready?'请刷新读取云端':baseRevision===0?'云端尚无账本，可以直接提交建立':dirty?'本机有未提交的车辆修改':'已同步 · 云端版本 '+baseRevision);
+ if(conflict&&remote?.revision>0)conflictText.textContent='另一设备或本机存在未同步修改。不会覆盖云端。先导出本机备份，再载入最新版本并核对差异。';
+ else if(conflict)conflictText.textContent='本机账本可能属于其他账号。请先导出备份，避免跨账号上传。';
+ const header=$('#cloudHeader');if(header)header.textContent=labelForCloud();
+}
+cloudChanged=restore=>{
+ if(restore&&token){ready=false;conflict=true;errorMsg='已恢复本机备份。请刷新云端，核对后再操作。'}
+ refreshUI();
+};
+cloudPending=()=>!!token&&ready&&!conflict&&isDirty();
+cloudLabel=labelForCloud;
 async function api(path,body){
  const res=await fetch(base+path,{method:'POST',headers:{apikey,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body),redirect:'error',signal:AbortSignal.timeout(18000)});
  const data=await res.json().catch(()=>null);
- if(!res.ok)throw Error(data?.message==='revision conflict'?'云端已变化，请先备份本机并核对云端。':res.status===401?'会话失效，请退出重新登录':'操作失败，请检查账户或数据格式，重新查看最新状态');
+ if(!res.ok){
+   const err=Error(data?.message==='revision conflict'?'云端已更新，本次未覆盖其他设备的数据。':res.status===401?'会话失效，请退出后重新登录':'操作失败，请检查网络、账户或数据格式后重试。');
+   err.code=data?.message==='revision conflict'?'conflict':res.status===401?'auth':'request';throw err;
+ }
  return data
 }
-function run(fn){return async e=>{
- e?.preventDefault();if(working)return;working=true;panel.inert=true;
- try{await fn()}catch(err){info.textContent=err.message+'（未确认同步，请重新比较）';push.disabled=pull.disabled=true}
- finally{panel.inert=false;working=false}
+function run(message,fn){return async e=>{
+ e?.preventDefault();if(working)return;working=true;busyMsg=message;errorMsg='';panel.inert=true;mount.inert=true;refreshUI();
+ try{await fn()}catch(err){errorMsg=err.message||'操作失败，请重试。';if(err.code==='auth')ready=false}
+ finally{panel.inert=false;mount.inert=false;working=false;refreshUI()}
 }}
-async function compare(){
- remote=await api('/rest/v1/rpc/life_read',{});
- const baseline=localStorage.getItem(marker);
- pull.disabled=!remote.revision||readOnly;
- push.disabled=readOnly||!!remote.revision&&baseline!==ownerId+':'+remote.revision;
- info.textContent=owner+'\n本机'+(cache?'':'（初始空账本）')+'\n'+lifeSummary(state)+'\n云端 v'+remote.revision+'\n'+(remote.revision?lifeSummary(remote):'尚未上传')+(push.disabled?'\n请先导出本机备份，核对后取回云端版本。':'');
+const normalizeRemote=x=>{
+ if(!x||!Number.isSafeInteger(x.revision)||x.revision<0)throw Error('云端返回版本异常，请重试。');
+ if(x.revision===0)return {revision:0,payload:null,text:null};
+ const payload=lifePayload(validate({...state,...x,version:1,home:state.home}));
+ return {revision:x.revision,payload,text:JSON.stringify(payload)};
+};
+function writeBaseline(revision,text,hash){
+ baseRevision=revision;baseText=text;ready=true;conflict=false;
+ try{localStorage.setItem(markerKey,JSON.stringify({owner:ownerId,revision,hash}));localStorage.setItem(legacyKey,ownerId+':'+revision)}
+ catch{warning('云端状态已更新，但本机同步标记未能保存；下次登录请重新核对。')}
 }
-form.onsubmit=run(async()=>{
+function replaceVehicle(payload){
+ if(cache)localStorage.setItem(key+':before-pull',JSON.stringify(state));
+ persist(validate({...state,...payload}));render();
+}
+async function loadCloud(){
+ const x=await api('/rest/v1/rpc/life_read',{}),loaded=normalizeRemote(x);
+ const local=payloadText(),marker=CloudSync.parseMarker(localStorage.getItem(markerKey),localStorage.getItem(legacyKey)||'');
+ const [localHash,remoteHash]=await Promise.all([CloudSync.fingerprint(local),loaded.text===null?null:CloudSync.fingerprint(loaded.text)]);
+ remote=x;
+ const result=CloudSync.decide({revision:loaded.revision,owner:ownerId,marker,hasLocal:!!cache,localText:local,remoteText:loaded.text,initialText,localHash,remoteHash});
+ if(result==='conflict'){ready=false;conflict=true;return}
+ if(result==='pull')replaceVehicle(loaded.payload);
+ writeBaseline(loaded.revision,loaded.text,remoteHash);
+}
+form.onsubmit=run('正在登录并读取云端…',async()=>{
  const [email,pw]=form.elements;
  const auth=await api('/auth/v1/token?grant_type=password',{email:email.value.trim(),password:pw.value});
- pw.value='';token=auth.access_token;owner=auth.user.email;marker=key+':rev';ownerId=auth.user.id;
- form.hidden=true;actions.hidden=false;await compare()
+ pw.value='';
+ if(!auth?.access_token||!auth?.user?.id)throw Error('登录返回异常，请重试。');
+ token=auth.access_token;ownerId=auth.user.id;remote=null;ready=false;conflict=false;baseText=null;baseRevision=null;
+ await loadCloud();
 });
-check.onclick=run(compare);
-pull.onclick=run(async()=>{
- if(!remote.revision||!confirm('取回将替换本机车辆数据，未上传修改可能丢失。请先在设置中导出备份。继续？'))return;
- const next=validate({...state,...lifePayload(remote.version?remote:{...remote,version:1})});
- localStorage.removeItem(marker);localStorage.setItem(key+':before-pull',JSON.stringify(state));
- persist(next);localStorage.setItem(marker,ownerId+':'+remote.revision);render();await compare()
+check.onclick=run('正在读取云端…',async()=>{await loadCloud()});
+useRemote.onclick=run('正在载入云端最新…',async()=>{
+ if(!confirm('本机未提交的车辆修改将由云端最新版本替换。请先导出并保存本机备份。是否继续？'))return;
+ const x=await api('/rest/v1/rpc/life_read',{}),loaded=normalizeRemote(x);
+ if(!loaded.payload)throw Error('云端没有可载入的车辆账本。');
+ const hash=await CloudSync.fingerprint(loaded.text);
+ replaceVehicle(loaded.payload);remote=x;writeBaseline(loaded.revision,loaded.text,hash);notify('已载入云端最新车辆数据');
 });
-push.onclick=run(async()=>{
- if((localStorage.getItem(key)||'')!==cache)throw Error('本机数据已变化，请刷新');
- if(remote.revision&&localStorage.getItem(marker)!==ownerId+':'+remote.revision)throw Error('同步基线已变化');const payload=lifePayload(validate(state));
- if(!confirm('将本机车辆账本完整保存到 '+owner+'，含备注。云端独有记录会被移除。\n'+lifeSummary(state)+'\n请确认已核对记录并备份。'))return;
- if(remote.revision)localStorage.setItem(marker+':previous',JSON.stringify(remote));
- const version=await api('/rest/v1/rpc/life_save',{expected:remote.revision,payload});
- if(version!==remote.revision+1)throw Error('返回版本异常');
- localStorage.setItem(marker,ownerId+':'+version);await compare()
+backupLocal.onclick=()=>download('Life-Lab-待核对-'+stamp()+'.json',JSON.stringify(state,null,2),'application/json');
+push.onclick=run('正在提交到云端…',async()=>{
+ if(!ready||conflict||!isDirty())return;
+ if((localStorage.getItem(key)||'')!==cache)throw Error('另一窗口已修改本机数据，请刷新网页后重试。');
+ const payload=lifePayload(validate(state)),text=JSON.stringify(payload),expected=baseRevision;
+ const hash=await CloudSync.fingerprint(text);
+ if(remote?.revision>0)localStorage.setItem(key+':sync-previous',JSON.stringify(remote));
+ let version;
+ try{version=await api('/rest/v1/rpc/life_save',{expected,payload})}
+ catch(err){
+   ready=false;
+   if(err.code!=='auth'){
+     try{await loadCloud();if(ready&&!isDirty()){notify('云端已确认保存');return}}
+     catch{/* The status remains unconfirmed; do not retry a write blindly. */}
+   }
+   throw err;
+ }
+ if(version!==expected+1){ready=false;throw Error('云端返回版本异常，请刷新确认是否已保存。')}
+ remote={revision:version,...payload};writeBaseline(version,text,hash);notify('车辆账本已提交到云端');
 });
-exit.onclick=run(async()=>{try{await api('/auth/v1/logout?scope=local',{})}finally{token='';owner='';remote=null;info.textContent='已退出，本地数据保留';actions.hidden=true;form.hidden=false;form.reset()}});
+exit.onclick=run('正在退出…',async()=>{
+ try{await api('/auth/v1/logout?scope=local',{})}
+ finally{token='';ownerId='';remote=null;baseText=null;baseRevision=null;ready=false;conflict=false;form.reset()}
+});
+refreshUI();
 })();
